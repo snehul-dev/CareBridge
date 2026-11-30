@@ -1,14 +1,21 @@
-
 **/bin/
 **/obj/
 **/.vs/
 **/.git/
 **/TestResults/
 .vscode/
+.github/
 
 .env
 **/.env
 .env.*
 **/.env.*
+
 *.user
 *.suo
+
+**/*.pem
+**/*.key
+**/*.pfx
+**/*.p12
+**/*.log
