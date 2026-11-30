@@ -1,7 +1,7 @@
 services:
 
   apigateway:
-    image: 376947275915.dkr.ecr.ap-southeast-2.amazonaws.com/carebridge-apigateway:latest
+    image: 376947275915.dkr.ecr.ap-southeast-2.amazonaws.com/carebridge-apigateway:${IMAGE_TAG:-latest}
     container_name: carebridge-apigateway
     restart: unless-stopped
     environment:
@@ -44,7 +44,7 @@ services:
       retries: 5
 
   userservice:
-    image: 376947275915.dkr.ecr.ap-southeast-2.amazonaws.com/carebridge-userservice:latest
+    image: 376947275915.dkr.ecr.ap-southeast-2.amazonaws.com/carebridge-userservice:${IMAGE_TAG:-latest}
     container_name: carebridge-userservice
     restart: unless-stopped
     environment:
@@ -74,7 +74,7 @@ services:
       - ./certs/rds-ca.pem:/certs/rds-ca.pem:ro
 
   appointmentservice:
-    image: 376947275915.dkr.ecr.ap-southeast-2.amazonaws.com/carebridge-appointmentservice:latest
+    image: 376947275915.dkr.ecr.ap-southeast-2.amazonaws.com/carebridge-appointmentservice:${IMAGE_TAG:-latest}
     container_name: carebridge-appointmentservice
     restart: unless-stopped
     environment:
@@ -98,7 +98,7 @@ services:
         condition: service_started
 
   careservice:
-    image: 376947275915.dkr.ecr.ap-southeast-2.amazonaws.com/carebridge-careservice:latest
+    image: 376947275915.dkr.ecr.ap-southeast-2.amazonaws.com/carebridge-careservice:${IMAGE_TAG:-latest}
     container_name: carebridge-careservice
     restart: unless-stopped
     environment:
