@@ -14,7 +14,9 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
 using RabbitMQ.Client;
+using RabbitMQ.Client.Exceptions;
 
 namespace CareService.Infrastructure
 {
@@ -89,9 +91,32 @@ namespace CareService.Infrastructure
                     AutomaticRecoveryEnabled = true
                 };
 
-                return factory.CreateConnectionAsync()
-                    .GetAwaiter()
-                    .GetResult();
+                var logger = sp.GetService<ILoggerFactory>()
+                    ?.CreateLogger("CareService.RabbitMQ");
+
+                const int maxAttempts = 10;
+                var delay = TimeSpan.FromSeconds(2);
+
+                for (var attempt = 1; ; attempt++)
+                {
+                    try
+                    {
+                        return factory.CreateConnectionAsync()
+                            .GetAwaiter()
+                            .GetResult();
+                    }
+                    catch (Exception ex)
+                        when (attempt < maxAttempts
+                            && ex is not AuthenticationFailureException)
+                    {
+                        logger?.LogWarning(
+                            "RabbitMQ unreachable (attempt {Attempt}/{MaxAttempts}): {Message}. Retrying in {DelaySeconds}s.",
+                            attempt, maxAttempts, ex.Message,
+                            delay.TotalSeconds);
+
+                        Thread.Sleep(delay);
+                    }
+                }
             });
 
             // RabbitMQ Publisher and Consumer

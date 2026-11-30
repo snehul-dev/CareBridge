@@ -30,7 +30,7 @@ namespace CareService.Api.Controllers
         }
 
         [HttpGet("my")]
-        [Authorize(Roles = "Patient")]
+        [Authorize(Roles = "Patient,Doctor")]
         public async Task<ActionResult<ApiResponse<List<LabResultResponseDto>>>>GetMyResults(CancellationToken cancellationToken)
         {
             var patientId = GetUserId();

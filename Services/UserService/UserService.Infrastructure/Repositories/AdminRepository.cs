@@ -4,7 +4,6 @@ using System.Collections.Generic;
 using System.Text;
 using UserService.Application.DTOs.Admin;
 using UserService.Application.Interfaces;
-using UserService.Application.Services;
 using UserService.Domain.Entities;
 using UserService.Domain.Enums;
 using UserService.Infrastructure.Persistence;
@@ -14,9 +13,14 @@ namespace UserService.Infrastructure.Repositories
     public class AdminRepository : IAdminRepository
     {
         private readonly UserDbContext _context;
-        public AdminRepository(UserDbContext context)
+        private readonly IProfilePictureUrlProvider _profilePictureUrls;
+
+        public AdminRepository(
+            UserDbContext context,
+            IProfilePictureUrlProvider profilePictureUrls)
         {
             _context = context;
+            _profilePictureUrls = profilePictureUrls;
         }
 
         public async Task<IEnumerable<User>> GetAllUsersAsync(CancellationToken cancellationToken)
@@ -129,7 +133,7 @@ namespace UserService.Infrastructure.Repositories
                     UserId = u.Id,
                     FirstName = u.FirstName,
                     LastName = u.LastName,
-                    ProfileImageUrl = ProfilePictureUrls.Build(
+                    ProfileImageUrl = _profilePictureUrls.Build(
                         u.Id,
                         u.UpdatedAt),
                     SpecializationName = u.SpecializationName

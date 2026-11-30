@@ -10,10 +10,14 @@ namespace UserService.Application.Services
     public class UserProfileService : IUserProfileService
     {
         private readonly IUserRepository _userRepository;
+        private readonly IProfilePictureUrlProvider _profilePictureUrls;
 
-        public UserProfileService(IUserRepository userRepository)
+        public UserProfileService(
+            IUserRepository userRepository,
+            IProfilePictureUrlProvider profilePictureUrls)
         {
             _userRepository = userRepository;
+            _profilePictureUrls = profilePictureUrls;
         }
 
         
@@ -37,7 +41,7 @@ namespace UserService.Application.Services
                 DateOfBirth = user.DateOfBirth,
                 ProfileImageUrl = string.IsNullOrWhiteSpace(user.ProfileImageUrl)
                     ? null
-                    : ProfilePictureUrls.Build(user.Id, user.UpdatedAt),
+                    : _profilePictureUrls.Build(user.Id, user.UpdatedAt),
 
                 PatientProfile = user.PatientProfile is null
                     ? null
@@ -122,7 +126,7 @@ namespace UserService.Application.Services
                     LastName = doctor.LastName,
                     ProfileImageUrl = string.IsNullOrWhiteSpace(doctor.ProfileImageUrl)
                         ? null
-                        : ProfilePictureUrls.Build(doctor.Id, doctor.UpdatedAt),
+                        : _profilePictureUrls.Build(doctor.Id, doctor.UpdatedAt),
                     Qualification = doctor.DoctorProfile.Qualification,
                     LicenseNumber = doctor.DoctorProfile.LicenseNumber,
                     HospitalOrClinicName =

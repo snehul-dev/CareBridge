@@ -9,13 +9,16 @@ namespace UserService.Application.Services
 
         private readonly IUserRepository _userRepository;
         private readonly IFileStorageService _fileStorage;
+        private readonly IProfilePictureUrlProvider _profilePictureUrls;
 
         public ProfilePictureService(
             IUserRepository userRepository,
-            IFileStorageService fileStorage)
+            IFileStorageService fileStorage,
+            IProfilePictureUrlProvider profilePictureUrls)
         {
             _userRepository = userRepository;
             _fileStorage = fileStorage;
+            _profilePictureUrls = profilePictureUrls;
         }
 
         public async Task<string> UploadProfilePictureAsync(
@@ -68,7 +71,7 @@ namespace UserService.Application.Services
 
             await _userRepository.SaveChangesAsync(cancellationToken);
 
-            return ProfilePictureUrls.Build(user.Id, user.UpdatedAt);
+            return _profilePictureUrls.Build(user.Id, user.UpdatedAt);
         }
 
         public async Task<ProfilePictureContent> GetProfilePictureAsync(

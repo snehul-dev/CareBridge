@@ -5,7 +5,7 @@ using UserService.Application.DTOs.Auth;
 using UserService.Application.DTOs.Doctors;
 using UserService.Application.DTOs.Labs;
 using UserService.Application.DTOs.Users;
-using UserService.Application.Services;
+using UserService.Application.Interfaces;
 using UserService.Domain.Entities;
 using UserService.Domain.Enums;
 
@@ -13,8 +13,13 @@ namespace UserService.Application.Mappings
 {
     public class UserMappingProfile : Profile
     {
-        public UserMappingProfile()
+        private readonly IProfilePictureUrlProvider _profilePictureUrls;
+
+        public UserMappingProfile(
+            IProfilePictureUrlProvider profilePictureUrls)
         {
+            _profilePictureUrls = profilePictureUrls;
+
             // PatientRequest -> User
             CreateMap<RegisterPatientRequest, User>()
                 .ForMember(
@@ -89,7 +94,7 @@ namespace UserService.Application.Mappings
                 opt => opt.MapFrom(src =>
                     string.IsNullOrWhiteSpace(src.User.ProfileImageUrl)
                         ? null
-                        : ProfilePictureUrls.Build(
+                        : _profilePictureUrls.Build(
                             src.User.Id,
                             src.User.UpdatedAt)))
                 .ForMember(dest => dest.SpecializationName,
@@ -163,7 +168,7 @@ namespace UserService.Application.Mappings
                     opt => opt.MapFrom(src =>
                         string.IsNullOrWhiteSpace(src.ProfileImageUrl)
                             ? null
-                            : ProfilePictureUrls.Build(
+                            : _profilePictureUrls.Build(
                                 src.Id,
                                 src.UpdatedAt)));
         }
