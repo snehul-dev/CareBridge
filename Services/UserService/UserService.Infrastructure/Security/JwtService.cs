@@ -34,13 +34,15 @@ namespace UserService.Infrastructure.Security
                 ?? throw new InvalidOperationException(
                     "JWT Audience is missing.");
 
-            if (!int.TryParse(
-                    jwtSettings["ExpiryMinutes"],
-                    out var expiryMinutes) ||
+            var expiryMinutesSetting =
+                jwtSettings["AccessTokenMinutes"] ??
+                jwtSettings["ExpiryMinutes"];
+
+            if (!int.TryParse(expiryMinutesSetting, out var expiryMinutes) ||
                 expiryMinutes <= 0)
             {
                 throw new InvalidOperationException(
-                    "JWT ExpiryMinutes must be a positive integer.");
+                    "JWT AccessTokenMinutes must be a positive integer.");
             }
 
             var keyBytes = Encoding.UTF8.GetBytes(secret);

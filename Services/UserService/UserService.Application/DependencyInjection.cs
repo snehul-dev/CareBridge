@@ -3,6 +3,7 @@ using FluentValidation;
 using Microsoft.Extensions.DependencyInjection;
 using System;
 using System.Collections.Generic;
+using System.Reflection;
 using System.Text;
 using UserService.Application.Interfaces;
 using UserService.Application.Mappings;
@@ -26,8 +27,12 @@ namespace UserService.Application
             
 
             services.AddAutoMapper(
-             cfg => { },
-             typeof(UserMappingProfile).Assembly);
+                (serviceProvider, configuration) =>
+                    configuration.AddProfile(
+                        new UserMappingProfile(
+                            serviceProvider.GetRequiredService<
+                                IProfilePictureUrlProvider>())),
+                Array.Empty<Assembly>());
 
 
             return services;
